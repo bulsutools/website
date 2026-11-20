@@ -1,0 +1,30 @@
+---
+import Layout from "../layouts/Layout.astro";
+import Header from "../components/Header.astro";
+import Hero from "../components/Hero.astro";
+import ToolsGrid from "../components/ToolsGrid.astro";
+import About from "../components/About.astro";
+import OrgContributors from "../components/OrgContributors.astro";
+import Community from "../components/Community.astro";
+import Footer from "../components/Footer.astro";
+---
+
+<Layout>
+  <Header overlay />
+
+  <main id="main-content">
+    <Hero />
+    <ToolsGrid />
+    <About />
+    <OrgContributors />
+    <Community />
+  </main>
+
+  <Footer />
+</Layout>
+
+<style>
+  #main-content {
+    min-height: 100vh;
+  }
+</style>
