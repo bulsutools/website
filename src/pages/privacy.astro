@@ -1,0 +1,225 @@
+---
+import Layout from '../layouts/Layout.astro';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import OpensInNewTab from '../components/OpensInNewTab.astro';
+---
+
+<Layout
+  title="Privacy Policy"
+  description="This policy explains what bulsu.tools and linked student projects collect, store and share."
+>
+ <Header />
+ <main id="main-content" class="legal-main">
+ <div class="container legal-container">
+ <a href="/" class="legal-back">&larr; Home</a>
+
+ <header class="legal-hero">
+ <h1>Privacy Policy</h1>
+ <p class="legal-lede">
+ Last updated: November 20, 2026. <strong>bulsu.tools</strong> is an independent,
+ student-led open-source collective. We're <strong>not</strong> officially
+ affiliated with, endorsed by or representing the Bulacan State University
+ (BulSU) administration.
+ </p>
+ </header>
+
+ <article class="legal-body">
+ <section>
+ <h2>Scope</h2>
+ <p>
+ This policy covers the bulsu.tools organization hub (this website) and describes
+ practices common across our volunteer projects, including Geary, the GWA
+ Calculator, Room TBA and other tools linked from our GitHub organization. Individual apps may publish
+ more specific policies on their own domains. Where they differ, the app-specific
+ page controls for that product.
+ </p>
+ </section>
+
+ <section>
+ <h2>What we build</h2>
+ <p>
+ We create free campus utilities for BulSU students: guides, calculators, maps
+ and related open-source software. Most tools are maintained by
+ volunteers in their spare time. Data quality depends on community contributions
+ and may be incomplete or out of date.
+ </p>
+ </section>
+
+ <section>
+ <h2>Information we may process</h2>
+
+ <h3>Using this hub site</h3>
+ <ul>
+ <li>
+ Vercel and our infrastructure providers may log
+ request metadata (IP address, user agent, timestamps) for security and reliability.
+ </li>
+ <li>
+ We may use privacy-focused web analytics (for example
+ Vercel Analytics) on public pages to understand traffic patterns. We don't
+ intentionally collect student numbers or legal names through analytics.
+ </li>
+ </ul>
+
+ <h3>Using linked tools (general patterns)</h3>
+ <ul>
+ <li>
+ Many tools work without sign-in.
+ They may store preferences locally in your browser (recent searches, term selection,
+ offline caches) and use analytics similar to this hub.
+ </li>
+ <li>
+ Tools with edit flows (for example Room TBA)
+ may store usernames, hashed passwords, roles and audit metadata for proposals and
+ published changes. Sessions typically use httpOnly cookies scoped to that app.
+ </li>
+ <li>
+ Schedule and map data come from public or
+ volunteer-curated sources. We don't import or store instructor names in our
+ public databases where sanitization policies apply.
+ </li>
+ </ul>
+
+ <h3>Community channels</h3>
+ <ul>
+ <li>
+ Contributions, issues and pull requests are public on
+ GitHub under GitHub's privacy policy.
+ </li>
+ </ul>
+ </section>
+
+ <section>
+ <h2>How we use data</h2>
+ <p>
+ We use data to operate, secure and improve our tools, to debug outages and
+ abuse, and to attribute edits and proposals to contributor accounts where
+ applicable. We don't sell personal data.
+ </p>
+ </section>
+
+ <section>
+ <h2>Data retention</h2>
+ <p>
+ Campus entity data is kept while a tool remains useful to students. Contributor
+ accounts and audit history may be retained for integrity and moderation. You may
+ request account-related questions through our community channels. Complete erasure
+ may be limited where records are needed for abuse prevention or edit attribution.
+ </p>
+ </section>
+
+ <section>
+ <h2>Advertising</h2>
+ <p>
+ This hub does not run advertising or use ad networks.
+ </p>
+ </section>
+
+ <section>
+ <h2>Third-party services</h2>
+ <p>
+ Our stack commonly includes Vercel and Cloudflare Pages (hosting), Supabase or
+ similar Postgres providers (application data), MapLibre and tile providers
+ (maps), and GitHub (source). Each provider processes data under its own policy.
+ </p>
+ </section>
+
+ <section>
+ <h2>Children</h2>
+ <p>
+ Our tools are intended for university students and volunteers. We don't knowingly
+ collect data from children under 13.
+ </p>
+ </section>
+
+ <section>
+ <h2>Changes</h2>
+ <p>
+ We may update this policy. Material changes will be reflected by the "Last updated"
+ date above.
+ </p>
+ </section>
+
+ <section>
+ <h2>Contact</h2>
+ <p>
+ If you have questions, open an issue on
+ <a href="https://github.com/bulsutools" target="_blank" rel="noopener noreferrer">GitHub<OpensInNewTab /></a>.
+ </p>
+ </section>
+ </article>
+ </div>
+ </main>
+ <Footer />
+</Layout>
+
+<style>
+.legal-main {
+ min-height: 100vh;
+ padding-top: 4rem;
+ padding-bottom: 2rem;
+ border-bottom: 1px solid var(--border-subtle);
+ }
+
+.legal-container {
+ max-width: 44rem;
+ }
+
+.legal-back {
+ font-size: 0.85rem;
+ color: var(--text-muted);
+ text-decoration: none;
+ display: inline-block;
+ margin-bottom: 2rem;
+ }
+
+.legal-back:hover {
+ color: var(--brand-maroon);
+ }
+
+
+.legal-hero h1 {
+ font-size: clamp(1.75rem, 4vw, 2.25rem);
+ margin: 0 0 1rem;
+ }
+
+.legal-lede {
+ margin: 0 0 2.5rem;
+ font-size: 0.95rem;
+ }
+
+.legal-body section {
+ margin-bottom: 2rem;
+ }
+
+.legal-body h2 {
+ font-size: 1.15rem;
+ margin: 0 0 0.75rem;
+ }
+
+.legal-body h3 {
+ font-size: 0.95rem;
+ margin: 1.25rem 0 0.5rem;
+ color: var(--text-ink);
+ }
+
+.legal-body ul {
+ margin: 0.5rem 0 0;
+ padding-left: 1.25rem;
+ }
+
+.legal-body li {
+ margin-bottom: 0.5rem;
+ }
+
+.legal-body a {
+ color: var(--brand-maroon);
+ text-decoration: underline;
+ text-underline-offset: 2px;
+ }
+
+.legal-body a:hover {
+ color: var(--brand-maroon-deep);
+ }
+</style>

@@ -1,0 +1,20 @@
+{
+  "name": "bulsu.tools",
+  "type": "module",
+  "version": "0.0.1",
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "generate:og": "python3 scripts/generate-og-image.py",
+    "check:ask": "node --experimental-strip-types scripts/check-ask-search.ts",
+    "preview": "astro preview",
+    "test": "node --test workers/activity-digest/test/digest.test.mjs",
+    "astro": "astro"
+  },
+  "dependencies": {
+    "astro": "^7.4.0"
+  }
+}

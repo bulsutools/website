@@ -1,0 +1,115 @@
+---
+import OpensInNewTab from "./OpensInNewTab.astro";
+
+const links = [
+  {
+    title: "GitHub",
+    text: "Browse the code, pick up a good first issue, or open a pull request.",
+    href: "https://github.com/bulsutools",
+    label: "Open GitHub",
+    primary: true,
+  },
+  {
+    title: "Geary",
+    text: "Read the student guides, or fix a guide through a pull request.",
+    href: "https://github.com/bulsutools/geary",
+    label: "Contribute guides",
+    primary: false,
+  },
+  {
+    title: "Room TBA",
+    text: "Report a wrong pin or a missing building on the Malolos map.",
+    href: "https://github.com/bulsutools/room-tba/issues",
+    label: "Report wrong data",
+    primary: false,
+  },
+  {
+    title: "GWA Calculator",
+    text: "Check the open questions about honors computation before relying on results.",
+    href: "https://github.com/bulsutools/gwa-calculator",
+    label: "See the code",
+    primary: false,
+  },
+];
+---
+<section id="community" class="section community-section" aria-labelledby="community-heading">
+  <div class="container">
+    <div class="community-intro">
+      <h2 id="community-heading" class="section-title">Sali ka</h2>
+      <p class="section-subtitle">
+        You can help with code, design, docs or data entry. If you're a BulSU
+        student and want to build something the campus uses, there's room for
+        you.
+      </p>
+    </div>
+
+    <ul class="community-links">
+      {
+        links.map((link) => (
+          <li class="link-card card">
+            <h3>{link.title}</h3>
+            <p>{link.text}</p>
+            <a
+              href={link.href}
+              target="_blank"
+              rel="noopener noreferrer"
+              class={`btn ${link.primary ? "btn-primary" : "btn-secondary"}`}
+            >
+              {link.label}
+              <OpensInNewTab />
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</section>
+
+<style>
+  .community-intro {
+    margin-bottom: 1.5rem;
+  }
+
+  .community-links {
+    list-style: none;
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 1rem;
+    padding: 0;
+    margin: 0;
+  }
+
+  .link-card {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    padding: 1.25rem;
+  }
+
+  .link-card h3 {
+    font-family: var(--font-display);
+    font-size: 1.125rem;
+  }
+
+  .link-card p {
+    font-size: 0.9375rem;
+    flex: 1;
+  }
+
+  .link-card .btn {
+    align-self: flex-start;
+    margin-top: 0.5rem;
+  }
+
+  @media (min-width: 640px) {
+    .community-links {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .community-links {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+  }
+</style>
