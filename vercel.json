@@ -1,0 +1,27 @@
+{
+  "headers": [],
+  "redirects": [
+    {
+      "source": "/:path*",
+      "has": [
+        {
+          "type": "host",
+          "value": "bulsutools.me"
+        }
+      ],
+      "destination": "https://www.bulsu.tools/:path*",
+      "permanent": true
+    },
+    {
+      "source": "/:path*",
+      "has": [
+        {
+          "type": "host",
+          "value": "www.bulsutools.me"
+        }
+      ],
+      "destination": "https://www.bulsu.tools/:path*",
+      "permanent": true
+    }
+  ]
+}
