@@ -1,0 +1,300 @@
+:root {
+  /* Room TBA house palette (see room-tba src/pages/donate.astro) */
+  --brand-maroon: hsl(5, 53%, 32%);
+  --brand-maroon-deep: hsl(5, 53%, 26%);
+  --brand-maroon-tint: hsl(5 53% 32% / 0.08);
+  --brand-maroon-tint-strong: hsl(5 53% 32% / 0.14);
+  --brand-maroon-line: hsl(5 53% 32% / 0.25);
+  --brand-green: hsl(145, 63%, 22%);
+  --brand-green-muted: hsl(145, 50%, 94%);
+
+  --bg-page: hsl(5, 22%, 96%);
+  --bg-card: hsl(5, 20%, 98%);
+  --bg-elevated: hsl(0, 0%, 100%);
+
+  --border-card: hsl(5, 30%, 88%);
+  --border-input: hsl(5, 30%, 80%);
+
+  --text-ink: hsl(5, 12%, 16%);
+  --text-body: hsl(0, 0%, 28%);
+  --text-muted: hsl(0, 0%, 40%);
+  --text-on-maroon: hsl(0, 0%, 100%);
+
+  --font-sans:
+    system-ui,
+    -apple-system,
+    BlinkMacSystemFont,
+    "Segoe UI",
+    Roboto,
+    sans-serif;
+  --font-display: "Raleway", var(--font-sans);
+
+  --radius-sm: 0.5rem;
+  --radius-md: 0.875rem;
+  --radius-lg: 1.125rem;
+  --radius-pill: 999px;
+
+  /* Shadows are tinted with the brand maroon rather than neutral black. On a
+     warm page a grey shadow reads as dirt; a warm one reads as depth. Two
+     layers each: a tight contact shadow plus a wide soft one. */
+  --shadow-sm:
+    0 1px 2px hsl(5 35% 18% / 0.06), 0 2px 6px hsl(5 35% 18% / 0.05);
+  --shadow-md:
+    0 2px 4px hsl(5 35% 18% / 0.06), 0 10px 24px hsl(5 35% 18% / 0.08);
+  --shadow-lg:
+    0 4px 10px hsl(5 35% 18% / 0.07), 0 20px 44px hsl(5 35% 18% / 0.11);
+
+  --measure: 42rem;
+  --transition-fast: 0.15s ease;
+  --header-height: 3.25rem;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: calc(var(--header-height) + 0.75rem);
+  font-family: var(--font-sans);
+  color: var(--text-body);
+  background-color: var(--bg-page);
+  -webkit-font-smoothing: antialiased;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
+
+body {
+  overflow-x: clip;
+  min-height: 100vh;
+  font-variant-numeric: tabular-nums;
+}
+
+.visually-hidden,
+.skip-link {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.skip-link:focus-visible {
+  position: fixed;
+  top: 0.5rem;
+  left: 0.5rem;
+  z-index: 200;
+  width: auto;
+  height: auto;
+  margin: 0;
+  padding: 0.5rem 0.75rem;
+  overflow: visible;
+  clip: auto;
+  white-space: normal;
+  background: var(--bg-elevated);
+  color: var(--text-ink);
+  border: 2px solid var(--brand-maroon);
+  border-radius: var(--radius-sm);
+  font-size: 0.875rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.container {
+  width: 100%;
+  max-width: 72rem;
+  margin: 0 auto;
+  padding: 0 1rem;
+}
+
+.container--narrow {
+  max-width: var(--measure);
+}
+
+.section {
+  padding: 3.75rem 0;
+}
+
+h1,
+h2,
+h3,
+h4 {
+  color: var(--text-ink);
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+p {
+  line-height: 1.6;
+  color: var(--text-body);
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+  transition: var(--transition-fast);
+}
+
+a:focus-visible,
+button:focus-visible,
+input:focus-visible {
+  outline: 2px solid var(--brand-maroon);
+  outline-offset: 2px;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  min-height: 2.75rem;
+  padding: 0.5rem 1.1rem;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  border-radius: var(--radius-pill);
+  cursor: pointer;
+  transition: var(--transition-fast);
+  border: 1px solid transparent;
+  white-space: nowrap;
+}
+
+.btn-primary {
+  background: var(--brand-maroon);
+  color: var(--text-on-maroon);
+  box-shadow: var(--shadow-sm);
+}
+
+.btn-primary:hover {
+  background: var(--brand-maroon-deep);
+  box-shadow: var(--shadow-md);
+  transform: translateY(-1px);
+}
+
+.btn-primary:active {
+  transform: translateY(0);
+  box-shadow: var(--shadow-sm);
+}
+
+.btn-secondary {
+  background: var(--brand-maroon-tint);
+  border-color: var(--brand-maroon-line);
+  color: var(--brand-maroon);
+}
+
+.btn-secondary:hover {
+  background: var(--brand-maroon-tint-strong);
+}
+
+.btn-sm {
+  min-height: 2.5rem;
+  padding: 0.4rem 0.9rem;
+  font-size: 0.875rem;
+}
+
+/* Cards sit on white with a soft shadow instead of a near-page-coloured fill.
+   The old 2% lightness gap between card and page did not read as a card at
+   all; the lift does the separating now and the border just crisps the edge. */
+.card {
+  background-color: var(--bg-elevated);
+  border: 1px solid var(--border-card);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+  transition:
+    box-shadow 0.22s ease,
+    transform 0.22s ease;
+}
+
+.card:hover {
+  box-shadow: var(--shadow-md);
+  transform: translateY(-2px);
+}
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.125rem 0.6rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  border-radius: var(--radius-pill);
+  background-color: var(--bg-page);
+  border: 1px solid var(--border-card);
+  color: var(--text-muted);
+}
+
+.badge-maroon {
+  background-color: var(--brand-maroon-tint);
+  border-color: var(--brand-maroon-line);
+  color: var(--brand-maroon);
+}
+
+.badge-green {
+  background-color: var(--brand-green-muted);
+  border-color: hsl(145, 30%, 78%);
+  color: var(--brand-green);
+}
+
+/* Small caps label above a section heading. Gives the eye a rung to land on
+   before the heading and separates sections without drawing a rule. */
+
+.section-title {
+  font-family: var(--font-display);
+  font-size: clamp(1.75rem, 3.6vw, 2.5rem);
+  font-weight: 800;
+  line-height: 1.1;
+  letter-spacing: -0.025em;
+  margin-bottom: 0.5rem;
+  text-wrap: balance;
+}
+
+.section-subtitle {
+  font-size: 1.0625rem;
+  line-height: 1.6;
+  color: var(--text-muted);
+  max-width: var(--measure);
+  text-wrap: pretty;
+}
+
+.text-link {
+  color: var(--brand-maroon);
+  font-weight: 600;
+}
+
+.text-link:hover {
+  color: var(--brand-maroon-deep);
+  text-decoration: underline;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .btn,
+  .card {
+    transition: none;
+  }
+
+  .card:hover,
+  .btn-primary:hover {
+    transform: none;
+  }
+}
+
+@media (min-width: 768px) {
+  .container {
+    padding: 0 1.5rem;
+  }
+
+  .section {
+    padding: 5.5rem 0;
+  }
+}
+
