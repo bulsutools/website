@@ -68,4 +68,34 @@ export const tools: ToolEntry[] = [
     screenshotAlt:
       "Room TBA map of the BulSU Malolos campuses with building search",
   },
+  {
+    id: "alab-gradesim",
+    name: "ALAB GradeSim",
+    description:
+      "Browser extension and web app that reads grades from the ALAB SMS portal, computes your GWA, shows Latin honors standing, and plans remaining courses. Unofficial estimate; verify with the Registrar.",
+    href: "https://gradesim.bulsu.tools",
+    githubHref: "https://github.com/bulsutools/alab-gradesim",
+    actionLabel: "Open GradeSim",
+    status: "active",
+    statusLabel: "Active",
+    tags: ["Grades", "Open source"],
+    screenshot: "/gradesim-screenshot.png",
+    screenshotAlt:
+      "ALAB GradeSim web app showing GWA and Latin honors standing",
+  },
+  {
+    id: "schedule-tba",
+    name: "Schedule TBA",
+    description:
+      "Section-based college schedule tracker: side-by-side daily grid, live friend availability, a common free-time finder, and a private GWA ledger.",
+    href: "https://scheduletba.vercel.app",
+    githubHref: "https://github.com/bulsutools/schedule-tba",
+    actionLabel: "Open Schedule TBA",
+    status: "active",
+    statusLabel: "Active",
+    tags: ["Schedule", "Open source"],
+    screenshot: "/schedule-tba-screenshot.png",
+    screenshotAlt:
+      "Schedule TBA daily schedule grid with friend availability",
+  },
 ];
