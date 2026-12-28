@@ -71,7 +71,7 @@ export function formatGithubContributions(count: number): string {
   return count === 1 ? "1 commit" : `${count.toLocaleString()} commits`;
 }
 
-export function githubHeaders(token?: string): HeadersInit {
+function githubHeaders(token?: string): HeadersInit {
   const headers: Record<string, string> = {
     Accept: "application/vnd.github+json",
     "User-Agent": "bulsu.tools",
@@ -91,7 +91,7 @@ async function githubGet<T>(url: string, token?: string): Promise<T | null> {
   return (await res.json()) as T;
 }
 
-export async function listOrgRepos(token?: string): Promise<string[]> {
+async function listOrgRepos(token?: string): Promise<string[]> {
   const repos: GithubRepo[] = [];
   let page = 1;
 
