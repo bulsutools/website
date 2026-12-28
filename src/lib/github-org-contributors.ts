@@ -26,7 +26,6 @@ const HIDDEN_LOGINS = new Set([
   "devin-ai-integration[bot]",
   "sweep-ai[bot]",
   "allcontributors[bot]",
-  "astrobot-houston",
 ]);
 
 const HIDDEN_LOGIN_PATTERNS = [
@@ -48,13 +47,14 @@ type GithubRepo = {
   name: string;
   archived: boolean;
   fork: boolean;
-  forked_at?: string | null;
-  default_branch?: string;
-  parent?: {
-    full_name?: string;
-    default_branch?: string;
-    owner?: { login?: string; type?: string } | null;
-  } | null;
+};
+
+type GithubApiContributor = {
+  login: string;
+  avatar_url: string;
+  html_url: string;
+  contributions: number;
+  type: string;
 };
 
 type GithubUserProfile = {
@@ -71,34 +71,32 @@ export function formatGithubContributions(count: number): string {
   return count === 1 ? "1 commit" : `${count.toLocaleString()} commits`;
 }
 
-export function githubHeaders(token?: string): HeadersInit {
+function githubHeaders(): HeadersInit {
   const headers: Record<string, string> = {
     Accept: "application/vnd.github+json",
     "User-Agent": "bulsu.tools",
   };
-  const resolved =
-    token ??
-    (typeof process !== "undefined" ? process.env.GITHUB_TOKEN : undefined);
-  if (resolved) {
-    headers.Authorization = `Bearer ${resolved}`;
+  const token =
+    typeof process !== "undefined" ? process.env.GITHUB_TOKEN : undefined;
+  if (token) {
+    headers.Authorization = `Bearer ${token}`;
   }
   return headers;
 }
 
-async function githubGet<T>(url: string, token?: string): Promise<T | null> {
-  const res = await fetch(url, { headers: githubHeaders(token) });
+async function githubGet<T>(url: string): Promise<T | null> {
+  const res = await fetch(url, { headers: githubHeaders() });
   if (!res.ok) return null;
   return (await res.json()) as T;
 }
 
-export async function listOrgRepos(token?: string): Promise<string[]> {
+async function listOrgRepos(): Promise<string[]> {
   const repos: GithubRepo[] = [];
   let page = 1;
 
   while (page <= 5) {
     const batch = await githubGet<GithubRepo[]>(
       `https://api.github.com/orgs/${GITHUB_ORG}/repos?per_page=100&page=${page}&type=public`,
-      token,
     );
     if (!batch?.length) break;
     repos.push(...batch);
@@ -119,28 +117,15 @@ export async function listOrgRepos(token?: string): Promise<string[]> {
     .map((repo) => repo.name);
 }
 
-/** The org repo list endpoint omits `parent`; single-repo GET has it. */
-async function getRepoMeta(
-  name: string,
-  token?: string,
-): Promise<GithubRepo | null> {
-  return githubGet<GithubRepo>(
-    `https://api.github.com/repos/${GITHUB_ORG}/${name}`,
-    token,
-  );
-}
-
 async function listRepoContributors(
-  repoFullName: string,
-  token?: string,
+  repo: string,
 ): Promise<GithubApiContributor[]> {
   const contributors: GithubApiContributor[] = [];
   let page = 1;
 
   while (page <= 5) {
     const batch = await githubGet<GithubApiContributor[]>(
-      `https://api.github.com/repos/${repoFullName}/contributors?per_page=100&page=${page}&anon=false`,
-      token,
+      `https://api.github.com/repos/${GITHUB_ORG}/${repo}/contributors?per_page=100&page=${page}&anon=false`,
     );
     if (!batch?.length) break;
     contributors.push(...batch);
@@ -151,57 +136,9 @@ async function listRepoContributors(
   return contributors;
 }
 
-type GithubApiContributor = {
-  login: string;
-  avatar_url: string;
-  html_url: string;
-  contributions: number;
-  type: string;
-};
-
-type GithubCompareCommit = {
-  author: {
-    login?: string;
-    avatar_url?: string;
-    html_url?: string;
-  } | null;
-};
-
-type GithubCompare = {
-  commits?: GithubCompareCommit[];
-};
-
-async function listForkAheadCommits(
-  repo: {
-    name: string;
-    defaultBranch: string;
-    parentFullName: string | null;
-    parentBranch: string | null;
-  },
-  token?: string,
-): Promise<GithubCompareCommit[]> {
-  // These repos are forks, so the contributors endpoint counts the entire
-  // upstream history. The compare endpoint lists only commits the fork has
-  // that its upstream doesn't, which is the work bulsutools people did.
-  if (!repo.parentFullName) return [];
-  const base = repo.parentBranch ?? "main";
-  const head = `${GITHUB_ORG}:${repo.defaultBranch}`;
-  const compare = await githubGet<GithubCompare>(
-    `https://api.github.com/repos/${repo.parentFullName}/compare/${encodeURIComponent(base)}...${encodeURIComponent(head)}`,
-    token,
-  );
-  // ponytail: compare returns at most 250 commits; a fork that far ahead
-  // would undercount. Repos here are nowhere near that.
-  return compare?.commits ?? [];
-}
-
-async function loadDisplayName(
-  login: string,
-  token?: string,
-): Promise<string | null> {
+async function loadDisplayName(login: string): Promise<string | null> {
   const profile = await githubGet<GithubUserProfile>(
     `https://api.github.com/users/${login}`,
-    token,
   );
   const name = profile?.name?.trim();
   return name || null;
@@ -209,110 +146,55 @@ async function loadDisplayName(
 
 export async function fetchOrgTopContributors(
   limit = 12,
-  token?: string,
 ): Promise<OrgContributor[]> {
-  const repos = await listOrgRepos(token);
+  const repos = await listOrgRepos();
   const totals = new Map<
     string,
     Pick<OrgContributor, "login" | "avatarUrl" | "profileUrl" | "contributions">
   >();
 
-  const add = (
-    login: string,
-    contributions: number,
-    avatarUrl: string,
-    profileUrl: string,
-  ) => {
-    const existing = totals.get(login);
-    if (existing) {
-      existing.contributions += contributions;
-      return;
-    }
-    totals.set(login, { login, avatarUrl, profileUrl, contributions });
-  };
-
-  for (const repoName of repos) {
-    const meta = await getRepoMeta(repoName, token);
-    if (!meta) continue;
-
-    const commits = await listForkAheadCommits(
-      {
-        name: meta.name,
-        defaultBranch: meta.default_branch ?? "main",
-        parentFullName: meta.parent?.full_name ?? null,
-        parentBranch: meta.parent?.default_branch ?? null,
-      },
-      token,
-    );
-    for (const commit of commits) {
-      const login = commit.author?.login;
-      if (!login || !isVisibleGithubContributor(login)) continue;
-      add(
-        login,
-        1,
-        commit.author?.avatar_url ?? `https://github.com/${login}.png`,
-        commit.author?.html_url ?? `https://github.com/${login}`,
-      );
-    }
-
-    // When the "upstream" is a person's own repo (geary <- shnflrsc/geary,
-    // gwa-calculator <- ReyMiguel/gwa-calculator) it is part of the project,
-    // not foreign history. Count its contributors too. Org-owned parents
-    // (uplbtools/room-tba) stay excluded.
-    const parent = meta.parent;
-    if (parent?.full_name && parent.owner?.type === "User") {
-      const rows = await listRepoContributors(parent.full_name, token);
-      for (const row of rows) {
-        if (row.type !== "User" || !isVisibleGithubContributor(row.login)) {
-          continue;
-        }
-        add(row.login, row.contributions, row.avatar_url, row.html_url);
+  for (const repo of repos) {
+    const rows = await listRepoContributors(repo);
+    for (const row of rows) {
+      if (row.type !== "User" || !isVisibleGithubContributor(row.login)) {
+        continue;
       }
+
+      const existing = totals.get(row.login);
+      if (existing) {
+        existing.contributions += row.contributions;
+        continue;
+      }
+
+      totals.set(row.login, {
+        login: row.login,
+        avatarUrl: row.avatar_url,
+        profileUrl: row.html_url,
+        contributions: row.contributions,
+      });
     }
   }
 
-  return rankAndName([...totals.values()], limit, token);
+  return rankAndName([...totals.values()], limit);
 }
 
 /** Contributors to one repo, ranked by commits. Same shape as the org list. */
 export async function fetchRepoTopContributors(
   repo: string,
   limit = 24,
-  token?: string,
 ): Promise<OrgContributor[]> {
-  const meta = await getRepoMeta(repo, token);
-  if (!meta) return [];
-  const commits = await listForkAheadCommits(
-    {
-      name: meta.name,
-      defaultBranch: meta.default_branch ?? "main",
-      parentFullName: meta.parent?.full_name ?? null,
-      parentBranch: meta.parent?.default_branch ?? null,
-    },
-    token,
-  );
-  const totals = new Map<
-    string,
-    Pick<OrgContributor, "login" | "avatarUrl" | "profileUrl" | "contributions">
-  >();
-  for (const commit of commits) {
-    const login = commit.author?.login;
-    if (!login || !isVisibleGithubContributor(login)) continue;
-    const existing = totals.get(login);
-    if (existing) {
-      existing.contributions += 1;
-      continue;
-    }
-    totals.set(login, {
-      login,
-      avatarUrl:
-        commit.author?.avatar_url ?? `https://github.com/${login}.png`,
-      profileUrl:
-        commit.author?.html_url ?? `https://github.com/${login}`,
-      contributions: 1,
-    });
-  }
-  return rankAndName([...totals.values()], limit, token);
+  const rows = await listRepoContributors(repo);
+  const people = rows
+    .filter(
+      (row) => row.type === "User" && isVisibleGithubContributor(row.login),
+    )
+    .map((row) => ({
+      login: row.login,
+      avatarUrl: row.avatar_url,
+      profileUrl: row.html_url,
+      contributions: row.contributions,
+    }));
+  return rankAndName(people, limit);
 }
 
 /**
@@ -322,7 +204,6 @@ export async function fetchRepoTopContributors(
 async function rankAndName(
   people: Omit<OrgContributor, "name">[],
   limit: number,
-  token?: string,
 ): Promise<OrgContributor[]> {
   const top = [...people]
     .sort((a, b) => b.contributions - a.contributions)
@@ -331,7 +212,7 @@ async function rankAndName(
   const names = await Promise.all(
     top.map(async (person) => ({
       login: person.login,
-      name: await loadDisplayName(person.login, token),
+      name: await loadDisplayName(person.login),
     })),
   );
   const nameByLogin = new Map(names.map((entry) => [entry.login, entry.name]));
