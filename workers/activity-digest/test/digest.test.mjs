@@ -57,6 +57,30 @@ test("normalizeDigest keeps only in-window items and drops bot commits", () => {
   assert.equal(digestHasActivity(digest), true);
 });
 
+test("within-window boundary compares timestamps, not raw strings", () => {
+  const data = {
+    repo0: {
+      name: "website",
+      url: "https://github.com/bulsutools/website",
+      releases: { nodes: [] },
+      pullRequests: { nodes: [] },
+      issues: { nodes: [] },
+      defaultBranchRef: {
+        target: {
+          history: {
+            nodes: [
+              { oid: "a", committedDate: "2026-01-10T00:00:00Z", messageHeadline: "boundary", url: "c", author: { name: "K", user: { login: "kaoru" } } },
+              { oid: "b", committedDate: "2026-01-09T23:59:59Z", messageHeadline: "before", url: "c", author: { name: "K", user: { login: "kaoru" } } },
+            ],
+          },
+        },
+      },
+    },
+  };
+  const digest = normalizeDigest(data, ["website"], "2026-01-10T00:00:00.000Z", GENERATED);
+  assert.deepEqual(digest.repos[0].commits.map((c) => c.message), ["boundary"]);
+});
+
 test("empty digest renders a no-activity discord line", () => {
   const digest = normalizeDigest({}, ["room-tba"], SINCE, GENERATED);
   assert.equal(digestHasActivity(digest), false);

@@ -106,17 +106,25 @@ import Footer from "../components/Footer.astro";
     return list;
   }
 
+  function excerptFor(text: string, query: string) {
+    const terms = query.toLowerCase().split(/\W+/).filter((t) => t.length > 3);
+    let index = -1;
+    for (const term of terms) {
+      const at = text.toLowerCase().indexOf(term);
+      if (at >= 0 && (index < 0 || at < index)) index = at;
+    }
+    const start = index > 140 ? index - 140 : 0;
+    const slice = text.slice(start, start + EXCERPT_LENGTH).trimEnd();
+    return `${start > 0 ? "…" : ""}${slice}${start + EXCERPT_LENGTH < text.length ? "…" : ""}`;
+  }
+
   function renderAnswer(chunks: AskChunk[], query: string) {
     results.replaceChildren();
     const best = chunks[0];
 
     const answer = el("div", "ask-answer");
     answer.append(el("h2", "ask-answer__title", best.chunk.title));
-    const excerpt =
-      best.chunk.text.length > EXCERPT_LENGTH
-        ? `${best.chunk.text.slice(0, EXCERPT_LENGTH).trimEnd()}…`
-        : best.chunk.text;
-    answer.append(el("p", "ask-answer__text", excerpt));
+    answer.append(el("p", "ask-answer__text", excerptFor(best.chunk.text, query)));
     const more = el("a", "ask-more", "Read the full source");
     more.href = best.chunk.url;
     if (!best.chunk.url.startsWith("/")) {

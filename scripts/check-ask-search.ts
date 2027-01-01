@@ -13,6 +13,7 @@ import {
   tokenize,
   type AskChunk,
 } from "../src/lib/ask-search.ts";
+import { chunkReadme } from "../src/lib/ask-readme.ts";
 
 const chunks: AskChunk[] = [
   {
@@ -66,5 +67,14 @@ assert.equal(searchChunks(chunks, "").length, 0);
 
 // Sanity: threshold is above zero so empty queries cannot pass
 assert.ok(MIN_SCORE > 0);
+
+// README chunking strips badges/HTML and splits on headings, not one 6k blob.
+const readme = chunkReadme(
+  "geary",
+  "<div align=\"center\"><img src=\"logo.png\"></div>\n# Geary\n[![Build](https://img.shields.io/x)](https://ci)\n\nGeary is the BulSU student handbook with guides.\n\n## Contributing\nOpen a pull request with a guide fix.",
+);
+assert.ok(readme.length >= 2, "README splits into sections");
+assert.ok(readme.every((c) => !c.text.includes("<div") && !c.text.includes("shields.io")), "markup and badges stripped");
+assert.ok(readme.some((c) => c.title === "geary: Contributing"), "heading becomes chunk title");
 
 console.log("check-ask-search: ok");

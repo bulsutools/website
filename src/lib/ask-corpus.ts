@@ -4,6 +4,7 @@ import { tools } from "../data/tools";
 import { githubHeaders, listOrgRepos } from "./github-org-contributors";
 import { SITE_ORIGIN } from "./site-meta";
 import type { AskChunk } from "./ask-search";
+import { chunkReadme } from "./ask-readme";
 
 /**
  * Build-time corpus for /ask. Emitted as dist/ask-corpus.json by
@@ -19,13 +20,17 @@ import type { AskChunk } from "./ask-search";
  */
 
 const GITHUB_ORG = "bulsutools";
-const README_MAX_CHARS = 6000;
+const README_MAX_CHARS = 20000;
+// Template repos are upstream UPLB scaffolds (and .github is metadata), not
+// BulSU product docs; keep them out of the answer corpus.
+const README_REPO_EXCLUDE = new Set([".github", "room-tba-template", "website-template"]);
 
 function toolChunks(): AskChunk[] {
   const perTool = tools.map((tool) => ({
     id: `tool-${tool.id}`,
     title: tool.name,
     url: tool.href,
+    keywords: [tool.name, ...tool.tags, tool.description].join(" "),
     text: [
       tool.description,
       tool.statusLabel,
@@ -116,20 +121,15 @@ async function fetchReadmeRaw(repo: string): Promise<string | null> {
 }
 
 async function repoReadmeChunks(): Promise<AskChunk[]> {
-  const repos = await listOrgRepos();
+  const repos = (await listOrgRepos()).filter((repo) => !README_REPO_EXCLUDE.has(repo));
   const results = await Promise.all(
     repos.map(async (repo) => {
       const readme = await fetchReadmeRaw(repo);
-      if (!readme?.trim()) return null;
-      return {
-        id: `repo-${repo}`,
-        title: `${repo} README`,
-        url: `https://github.com/${GITHUB_ORG}/${repo}`,
-        text: readme,
-      } satisfies AskChunk;
+      if (!readme?.trim()) return [] as AskChunk[];
+      return chunkReadme(repo, readme);
     }),
   );
-  return results.filter((c): c is AskChunk => c !== null);
+  return results.flat();
 }
 
 export async function buildAskCorpus(): Promise<AskChunk[]> {

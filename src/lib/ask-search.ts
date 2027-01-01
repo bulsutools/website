@@ -13,6 +13,8 @@ export type AskChunk = {
   title: string;
   url: string;
   text: string;
+  /** Optional search-only keywords/aliases indexed with title weight. */
+  keywords?: string;
 };
 
 export type AskMatch = {
@@ -98,6 +100,7 @@ function indexChunk(chunk: AskChunk): IndexedChunk {
     tf.set(term, (tf.get(term) ?? 0) + weight);
   };
   for (const term of tokenize(chunk.title)) add(term, TITLE_WEIGHT);
+  for (const term of tokenize(chunk.keywords ?? "")) add(term, TITLE_WEIGHT);
   for (const term of tokenize(chunk.text)) add(term, 1);
   let length = 0;
   for (const w of tf.values()) length += w;

@@ -48,10 +48,14 @@ async function runScheduled(env) {
   // Discord post is opt-in: no webhook secret, no post. The /digest page reads
   // /api/digest live at build time, so the cron only exists for the webhook.
   if (!env.DISCORD_WEBHOOK_URL) return;
-  const digest = await buildDigest(env);
-  await fetch(env.DISCORD_WEBHOOK_URL, {
-    method: "POST",
-    headers: { "content-type": "application/json" },
-    body: JSON.stringify({ content: buildDiscordContent(digest) }),
-  });
+  try {
+    const digest = await buildDigest(env);
+    await fetch(env.DISCORD_WEBHOOK_URL, {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ content: buildDiscordContent(digest) }),
+    });
+  } catch (err) {
+    console.error("activity digest cron failed:", err);
+  }
 }

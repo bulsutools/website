@@ -11,6 +11,7 @@ const EXCLUDED_REPOS = new Set([
   "codespace",
   "devcontainer",
   "devcontainer-personal",
+  ".github",
 ]);
 
 const HIDDEN_AUTHOR_PATTERNS = [
@@ -60,6 +61,7 @@ export async function listOrgRepos(token) {
       (repo) =>
         !repo.archived &&
         !repo.name.endsWith("-pre-fork") &&
+        !repo.name.endsWith("-template") &&
         !EXCLUDED_REPOS.has(repo.name),
     )
     .map((repo) => repo.name);
@@ -109,7 +111,10 @@ export function buildActivityQuery(repoNames, sinceISO) {
 }
 
 function withinWindow(iso, since) {
-  return typeof iso === "string" && iso >= since;
+  if (typeof iso !== "string") return false;
+  const t = Date.parse(iso);
+  const start = Date.parse(since);
+  return Number.isFinite(t) && Number.isFinite(start) && t >= start;
 }
 
 function authorLogin(author) {

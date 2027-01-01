@@ -7,12 +7,15 @@
 - [Geary](https://geary.bulsu.tools): the student-managed handbook for BulSU. Guides on enrollment, academics, documents, and campus life. Source: https://github.com/bulsutools/geary
 - [GWA Calculator](https://gwa-calculator.bulsu.tools): general weighted average and honors estimator. Runs entirely in the browser; grades are never uploaded. Source: https://github.com/bulsutools/gwa-calculator
 - [Room TBA](https://room-tba.bulsu.tools): interactive map of the BulSU Malolos campuses (Campus 1 and Campus 2) with building search and room lookup. Forked from uplbtools/room-tba. Source: https://github.com/bulsutools/room-tba
+- [ALAB GradeSim](https://gradesim.bulsu.tools): GWA calculator, Latin honors simulator and course planner for BulSU, plus a browser extension that reads grades from ALAB SMS. Source: https://github.com/bulsutools/alab-gradesim and https://github.com/bulsutools/gradesim-website
+- [Schedule TBA](https://scheduletba.vercel.app): section-based college schedule tracker with a daily grid, friend availability, common free-time finder and a private GWA ledger. Source: https://github.com/bulsutools/schedule-tba
 
 ## Site
 
 - [About](https://bulsu.tools/about): what bulsutools is and how the tools are built
 - [People](https://bulsu.tools/people): top contributors across bulsutools GitHub repositories
 - [Ask](https://bulsu.tools/ask): Q&A answered only from bulsu.tools pages and public bulsutools repositories
+- [Activity digest](https://bulsu.tools/digest): commits, pull requests, issues and releases across bulsutools in the last 24 hours
 - [Privacy](https://bulsu.tools/privacy)
 - [Terms](https://bulsu.tools/terms)
 
