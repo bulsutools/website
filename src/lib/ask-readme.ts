@@ -19,9 +19,17 @@ function stripCodeFences(text: string): string {
   let fenceLen = 0;
   for (const line of text.split("\n")) {
     if (!fenceChar) {
-      const open = line.match(/^ {0,3}(`{3,}|~{3,})/);
+      const open = line.match(/^ {0,3}(`{3,}|~{3,})(.*)$/);
       if (open) {
-        fenceChar = open[1][0];
+        const char = open[1][0];
+        const info = open[2] ?? "";
+        // Backtick fences cannot contain backticks in their info string; that
+        // pattern is an inline code span, not a fenced block opener.
+        if (char === "`" && info.includes("`")) {
+          out.push(line);
+          continue;
+        }
+        fenceChar = char;
         fenceLen = open[1].length;
         continue;
       }

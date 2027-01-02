@@ -90,5 +90,8 @@ assert.ok(edge.filter((c) => c.title === "repo: Long").length > 1, "long section
 assert.ok(edge.some((c) => c.text.includes("zebra")), "later section retained");
 const fenced = chunkReadme("repo", "Before.\n````md\n```js\ninner\n```\nAfter fence.\n````\nAfter block.");
 assert.ok(fenced[0].text.includes("After block."), "closing fence matches opening length");
+assert.ok(fenced.every((c) => !c.text.includes("inner") && !c.text.includes("After fence.")), "fenced content removed");
+const inline = chunkReadme("repo", "Before.\n```literal```\nRecovery prose stays.");
+assert.ok(inline.some((c) => c.text.includes("Recovery prose stays.")), "inline code span is not a fence opener");
 
 console.log("check-ask-search: ok");
