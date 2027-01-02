@@ -77,4 +77,18 @@ assert.ok(readme.length >= 2, "README splits into sections");
 assert.ok(readme.every((c) => !c.text.includes("<div") && !c.text.includes("shields.io")), "markup and badges stripped");
 assert.ok(readme.some((c) => c.title === "geary: Contributing"), "heading becomes chunk title");
 
+// Div text survives tag stripping; short sections survive; long sections split; later sections survive.
+const edge = chunkReadme(
+  "repo",
+  "<div>Readable intro sentence here.</div>\n\n## License\nSee LICENSE.\n\n## Long\n" +
+    "word ".repeat(700) +
+    "\n\n## Late\nFinal section keyword zebra.",
+);
+assert.ok(edge.some((c) => c.text.includes("Readable intro sentence")), "div text preserved");
+assert.ok(edge.some((c) => c.text.includes("See LICENSE.")), "short section retained");
+assert.ok(edge.filter((c) => c.title === "repo: Long").length > 1, "long section split");
+assert.ok(edge.some((c) => c.text.includes("zebra")), "later section retained");
+const fenced = chunkReadme("repo", "Before.\n````md\n```js\ninner\n```\nAfter fence.\n````\nAfter block.");
+assert.ok(fenced[0].text.includes("After block."), "closing fence matches opening length");
+
 console.log("check-ask-search: ok");

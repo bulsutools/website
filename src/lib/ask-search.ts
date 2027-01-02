@@ -22,7 +22,7 @@ export type AskMatch = {
   score: number;
 };
 
-const STOP_WORDS = new Set([
+export const STOP_WORDS = new Set([
   "a", "an", "the", "and", "or", "of", "to", "in", "on", "for", "with",
   "is", "are", "was", "were", "be", "been", "do", "does", "did", "what",
   "which", "who", "whom", "whose", "how", "why", "when", "where", "can",

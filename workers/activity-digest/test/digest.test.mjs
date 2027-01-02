@@ -81,6 +81,29 @@ test("within-window boundary compares timestamps, not raw strings", () => {
   assert.deepEqual(digest.repos[0].commits.map((c) => c.message), ["boundary"]);
 });
 
+test("fractional-second boundary excludes commits just before since", () => {
+  const data = {
+    repo0: {
+      name: "website",
+      url: "https://github.com/bulsutools/website",
+      releases: { nodes: [] },
+      pullRequests: { nodes: [] },
+      issues: { nodes: [] },
+      defaultBranchRef: {
+        target: {
+          history: {
+            nodes: [
+              { oid: "a", committedDate: "2026-01-10T00:00:00Z", messageHeadline: "half second before", url: "c", author: { name: "K", user: { login: "kaoru" } } },
+            ],
+          },
+        },
+      },
+    },
+  };
+  const digest = normalizeDigest(data, ["website"], "2026-01-10T00:00:00.500Z", GENERATED);
+  assert.deepEqual(digest.repos[0].commits, []);
+});
+
 test("empty digest renders a no-activity discord line", () => {
   const digest = normalizeDigest({}, ["room-tba"], SINCE, GENERATED);
   assert.equal(digestHasActivity(digest), false);

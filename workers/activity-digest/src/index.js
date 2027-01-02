@@ -57,5 +57,6 @@ async function runScheduled(env) {
     });
   } catch (err) {
     console.error("activity digest cron failed:", err);
+    throw err;
   }
 }
