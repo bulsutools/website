@@ -4,48 +4,7 @@ import Header from "../components/Header.astro";
 import Footer from "../components/Footer.astro";
 import OpensInNewTab from "../components/OpensInNewTab.astro";
 import { SITE_ORIGIN } from "../lib/site-meta";
-
-type DigestCommit = {
-  message: string;
-  author: string;
-  date: string;
-  url: string;
-};
-type DigestPullRequest = {
-  number: number;
-  title: string;
-  url: string;
-  author: string | null;
-  state: string;
-  merged: boolean;
-  createdAt: string;
-};
-type DigestIssue = {
-  number: number;
-  title: string;
-  url: string;
-  author: string | null;
-  createdAt: string;
-};
-type DigestRelease = {
-  name: string | null;
-  tagName: string;
-  url: string;
-  createdAt: string;
-};
-type DigestRepo = {
-  name: string;
-  url: string;
-  commits: DigestCommit[];
-  pullRequests: DigestPullRequest[];
-  issues: DigestIssue[];
-  releases: DigestRelease[];
-};
-type Digest = {
-  generatedAt: string;
-  since: string;
-  repos: DigestRepo[];
-};
+import { buildActivityDigest, type Digest } from "../lib/activity-digest";
 
 const DIGEST_API =
   import.meta.env.PUBLIC_DIGEST_API_URL ?? `${SITE_ORIGIN}/api/digest`;
@@ -53,13 +12,21 @@ const DIGEST_API =
 let digest: Digest | null = null;
 let loadError: string | null = null;
 
+async function fetchDigestApi(): Promise<Digest | null> {
+  const res = await fetch(DIGEST_API, { signal: AbortSignal.timeout(8000) });
+  if (!res.ok) return null;
+  const type = res.headers.get("content-type") ?? "";
+  if (!type.includes("json")) return null;
+  const data = (await res.json()) as Digest;
+  return Array.isArray(data.repos) ? data : null;
+}
+
 try {
-  const res = await fetch(DIGEST_API);
-  if (res.ok) {
-    digest = (await res.json()) as Digest;
-  } else {
-    loadError = `Digest API returned ${res.status}.`;
-  }
+  // Prefer the worker API when it is deployed; otherwise compute the same
+  // 24-hour digest at build time so /digest never renders an error page just
+  // because the worker route is missing.
+  digest = await fetchDigestApi().catch(() => null);
+  if (!digest) digest = await buildActivityDigest();
 } catch {
   loadError =
     "We couldn't load the activity digest during the last build.";
@@ -110,7 +77,7 @@ function formatDate(iso: string): string {
       {
         loadError ? (
           <p class="digest-note" role="alert">
-            {loadError} The digest worker may not be deployed yet.
+            {loadError}
           </p>
         ) : !digest || activeRepos.length === 0 ? (
           <p class="digest-note" role="status">

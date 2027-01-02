@@ -26,9 +26,9 @@ webhook never live in the repo.
 
 The `bulsu.tools/api/digest*` and `www.bulsu.tools/api/digest*` routes in
 `wrangler.toml` put the JSON next to the Pages site. The `/digest` page on the
-site fetches `${SITE_ORIGIN}/api/digest` at build time; set
-`PUBLIC_DIGEST_API_URL` to override (e.g. the `workers.dev` URL before routes
-are live).
+site fetches `${SITE_ORIGIN}/api/digest` at build time and falls back to computing
+the same 24h digest from GitHub with the build's `GITHUB_TOKEN` when the worker
+route is not live yet; set `PUBLIC_DIGEST_API_URL` to override.
 
 ## Test
 
